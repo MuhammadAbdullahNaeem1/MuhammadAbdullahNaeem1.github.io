@@ -167,7 +167,6 @@ export function Contact() {
         <span>
           © {new Date().getFullYear()} {profile.name}
         </span>
-        <span>Built with React and Three.js. Every particle is live.</span>
       </footer>
     </section>
   );

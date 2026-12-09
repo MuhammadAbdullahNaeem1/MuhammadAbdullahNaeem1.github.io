@@ -29,16 +29,36 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const bar = useRef(null);
+  const tabbar = useRef(null);
 
   // The progress bar is written straight to the DOM once per frame; React only
   // re-renders when the header crosses the "scrolled" threshold.
+  //
+  // The same once-per-frame pass tucks the phone tab bar away while scrolling
+  // down and brings it back on the way up (and at the top and bottom). It only
+  // toggles a class when the direction changes; the slide itself is a
+  // GPU transform.
   useEffect(() => {
     let raf = 0;
+    let lastY = window.scrollY;
+    let tucked = false;
     const update = () => {
       raf = 0;
+      const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-      setScrolled(window.scrollY > 30);
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+      setScrolled(y > 30);
+
+      const dy = y - lastY;
+      let next = tucked;
+      if (y < 80 || y > max - 40) next = false;
+      else if (dy > 6) next = true;
+      else if (dy < -6) next = false;
+      if (Math.abs(dy) > 6 || next !== tucked) lastY = y;
+      if (next !== tucked) {
+        tucked = next;
+        if (tabbar.current) tabbar.current.dataset.tucked = tucked ? 'true' : 'false';
+      }
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -122,7 +142,7 @@ export default function Nav() {
           </div>
         </div>
       </header>
-      <nav className={`tabbar ${open ? 'is-hidden' : ''}`} aria-label="Section shortcuts">
+      <nav ref={tabbar} className={`tabbar ${open ? 'is-hidden' : ''}`} aria-label="Section shortcuts">
         {tabs.map(({ id, label, Icon }) => (
           <a
             key={id}
