@@ -17,7 +17,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { buildShape, randoms } from './shapes';
+import { buildShape, randoms, SHAPES } from './shapes';
 
 const FOV = 45;
 const CAM_Z = 10;
@@ -269,10 +269,12 @@ export class ParticleField {
     this.host = host;
     this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.compact = window.innerWidth < 760;
-    this.n = this.compact ? 8000 : 19000;
+    this.n = this.compact ? 5500 : 14000;
 
     this.renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.compact ? 1.5 : 1.75));
+    // Background visuals don't need retina density; capping it is the biggest GPU saving.
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.compact ? 1.25 : 1.5);
+    this.renderer.setPixelRatio(this.dpr);
     this.renderer.setClearColor(0x000000, 0);
     host.querySelectorAll('canvas').forEach((c) => c.remove());
     host.appendChild(this.renderer.domElement);
@@ -326,7 +328,7 @@ export class ParticleField {
     this.points.frustumCulled = false;
     this.scene.add(this.points);
 
-    const S = this.compact ? 650 : 1500;
+    const S = this.compact ? 350 : 900;
     const sPos = new Float32Array(S * 3);
     const sAttr = new Float32Array(S * 4);
     for (let i = 0; i < S; i++) {
@@ -361,6 +363,9 @@ export class ParticleField {
     this.scene.add(this.stars);
 
     this.cache = new Map();
+    this.colorCache = new WeakMap(); // shape -> { dark, light } colour buffers
+    this.frameAvg = 16;
+    this.frameCount = 0;
     this.current = null; // { key, side, shape }
     this.pending = null;
     this.pointer = { x: 0, y: 0, active: false, strength: 0 };
@@ -370,7 +375,15 @@ export class ParticleField {
 
     this.applyTheme();
     this.resize();
-    this.onResize = () => this.resize();
+    this.onResize = () => {
+      // On phones the browser bar slides in and out while scrolling, which fires
+      // resize with a slightly different height. Re-allocating the canvas then
+      // stutters, and the canvas is sized to the tallest viewport anyway.
+      const w = this.host.clientWidth || window.innerWidth;
+      const h = this.host.clientHeight || window.innerHeight;
+      if (w === this.width && Math.abs(h - this.height) < 160) return;
+      this.resize();
+    };
     window.addEventListener('resize', this.onResize);
     this.last = performance.now();
     this.loop = this.loop.bind(this);
@@ -381,12 +394,40 @@ export class ParticleField {
     return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
   }
 
+  /**
+   * Build every shape (and its colours) ahead of time, one per idle moment,
+   * so scrolling never pays the ~10 ms it takes to generate one.
+   */
+  warm() {
+    const keys = Object.keys(SHAPES).filter((k) => !this.cache.has(k));
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
+    const next = () => {
+      if (this.destroyed) return;
+      const key = keys.shift();
+      if (!key) return;
+      if (!this.cache.has(key)) {
+        const shape = buildShape(key, this.n);
+        this.cache.set(key, shape);
+        this.colorsFor(shape);
+      }
+      idle(next);
+    };
+    idle(next);
+  }
+
   async shape(key) {
     if (!this.cache.has(key)) this.cache.set(key, buildShape(key, this.n));
     return this.cache.get(key);
   }
 
   colorsFor(shape) {
+    let entry = this.colorCache.get(shape);
+    if (!entry) this.colorCache.set(shape, (entry = {}));
+    if (!entry[this.theme]) entry[this.theme] = this.buildColors(shape);
+    return entry[this.theme];
+  }
+
+  buildColors(shape) {
     const pal = PALETTES[this.theme];
     const c1 = new Color(pal[shape.palette[0]]);
     const c2 = new Color(pal[shape.palette[1]]);
@@ -424,7 +465,7 @@ export class ParticleField {
     const shape = await this.shape(key);
     if (this.pending?.key !== key || this.pending?.side !== side) return; // superseded
     if (this.current && this.current.key === key && this.current.side === side) return;
-    this.bake();
+    const fromChanged = this.bake();
     const first = !this.current;
     this.current = { key, side, shape };
     this.aTo.array.set(shape.pos);
@@ -441,7 +482,10 @@ export class ParticleField {
       u.uFromMode.value = 0;
       u.uFromX.value.set(0, 0, 1);
     }
-    [this.aFrom, this.aTo, this.aFromD, this.aToD, this.aFromC, this.aToC].forEach((a) => (a.needsUpdate = true));
+    // Only re-upload what changed: the new target, plus "from" if it was rebuilt.
+    const dirty = [this.aTo, this.aToD, this.aToC];
+    if (first || fromChanged) dirty.push(this.aFrom, this.aFromD, this.aFromC);
+    dirty.forEach((a) => (a.needsUpdate = true));
     u.uProgress.value = 0;
   }
 
@@ -461,12 +505,20 @@ export class ParticleField {
     const FD = this.aFromD.array;
     const TD = this.aToD.array;
     if (p >= 1) {
-      F.set(T);
-      FC.set(TC);
-      FD.set(TD);
+      // Swap the buffers: the old target becomes "from" without copying or
+      // re-uploading anything; the old "from" will be overwritten as the new target.
+      [this.aFrom, this.aTo] = [this.aTo, this.aFrom];
+      [this.aFromD, this.aToD] = [this.aToD, this.aFromD];
+      [this.aFromC, this.aToC] = [this.aToC, this.aFromC];
+      this.geo.setAttribute('aFrom', this.aFrom);
+      this.geo.setAttribute('aTo', this.aTo);
+      this.geo.setAttribute('aFromD', this.aFromD);
+      this.geo.setAttribute('aToD', this.aToD);
+      this.geo.setAttribute('aFromC', this.aFromC);
+      this.geo.setAttribute('aToC', this.aToC);
       u.uFromX.value.copy(u.uToX.value);
       u.uFromMode.value = u.uToMode.value;
-      return;
+      return false;
     }
     const fx = u.uFromX.value;
     const tx = u.uToX.value;
@@ -496,6 +548,7 @@ export class ParticleField {
     }
     u.uFromX.value.set(0, 0, 1); // "from" now holds world positions
     u.uFromMode.value = 0;
+    return true;
   }
 
   applyTheme() {
@@ -564,8 +617,22 @@ export class ParticleField {
   loop(now) {
     this.raf = requestAnimationFrame(this.loop);
     if (this.paused || document.hidden) return;
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    const frameMs = now - this.last;
+    const dt = Math.min(0.05, frameMs / 1000);
     this.last = now;
+    if (frameMs < 100) {
+      this.frameAvg = this.frameAvg * 0.95 + frameMs * 0.05;
+      if (++this.frameCount > 120 && this.frameAvg > 24 && this.dpr > 1) {
+        // Struggling device: render fewer pixels. Barely visible behind text.
+        this.dpr = Math.max(1, this.dpr - 0.25);
+        this.renderer.setPixelRatio(this.dpr);
+        this.material.uniforms.uPixelRatio.value = this.dpr;
+        this.starMat.uniforms.uPixelRatio.value = this.dpr;
+        this.renderer.setSize(this.width, this.height, false);
+        this.frameCount = 0;
+        this.frameAvg = 16;
+      }
+    }
     this.time += dt * (this.calm ? 0.2 : 1);
     const u = this.material.uniforms;
     u.uTime.value = this.time;
@@ -587,6 +654,7 @@ export class ParticleField {
   }
 
   destroy() {
+    this.destroyed = true;
     cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.onResize);
     this.geo.dispose();

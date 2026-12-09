@@ -24,6 +24,7 @@ export default function FieldCanvas() {
           return; // no WebGL
         }
         director.attach(engine);
+        engine.warm();
         if (import.meta.env.DEV) window.__field = engine; // handy when debugging
 
         const theme = new MutationObserver(() => engine.applyTheme());

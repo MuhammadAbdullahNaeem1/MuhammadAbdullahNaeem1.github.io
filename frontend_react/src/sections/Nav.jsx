@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FiSun, FiMoon, FiUser, FiBriefcase, FiAward, FiMail } from 'react-icons/fi';
 import { HiOutlineSparkles } from 'react-icons/hi';
 import { useActiveSection, useTheme } from '../hooks';
@@ -28,17 +28,27 @@ export default function Nav() {
   const [theme, toggleTheme] = useTheme();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const bar = useRef(null);
 
+  // The progress bar is written straight to the DOM once per frame; React only
+  // re-renders when the header crosses the "scrolled" threshold.
   useEffect(() => {
-    const on = () => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? window.scrollY / max : 0);
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
       setScrolled(window.scrollY > 30);
     };
-    on();
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    return () => {
+      window.removeEventListener('scroll', on);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -54,7 +64,7 @@ export default function Nav() {
   return (
     <>
       <header className={`nav ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
-        <div className="nav-progress" style={{ transform: `scaleX(${progress})` }} />
+        <div className="nav-progress" ref={bar} />
         <div className="nav-inner">
           <a href="#home" className="nav-brand" onClick={close} aria-label="M. Abdullah Naeem, back to top">
             {/* The spark from the browser-tab icon, in the current section's colours. */}

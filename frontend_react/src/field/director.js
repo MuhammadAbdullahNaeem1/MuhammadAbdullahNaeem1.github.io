@@ -10,6 +10,7 @@ const state = {
   key: 'neural',
   notifiedSection: 'home',
   listeners: new Set(),
+  timer: 0,
 };
 
 function resolve() {
@@ -24,7 +25,12 @@ function resolve() {
     state.notifiedSection = section.id;
     state.listeners.forEach((fn) => fn(key, section.id));
   }
-  if (engine) engine.setTarget(key, section.side);
+  // Coalesce: while scrolling fast, sections and projects fly past in quick
+  // succession. Morph once things settle instead of for every row.
+  if (engine) {
+    clearTimeout(state.timer);
+    state.timer = setTimeout(() => engine.setTarget(key, section.side), 110);
+  }
 }
 
 export const director = {
