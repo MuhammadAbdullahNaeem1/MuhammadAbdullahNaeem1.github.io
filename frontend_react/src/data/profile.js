@@ -54,7 +54,7 @@ import {
 // ---------------------------------------------------------------------------
 export const profile = {
   name: "M. Abdullah Naeem",
-  title: "Full-Stack & Applied ML Developer",
+  title: "Forward Deployed Engineer",
   email: "Abdullahnaeem175@gmail.com",
   calLink: "https://cal.com/abdullah-naeem",
   // Drop a resume file at frontend_react/public/resume.pdf to wire up the button.
