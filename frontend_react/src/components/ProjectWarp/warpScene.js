@@ -18,7 +18,7 @@ import {
   ShaderMaterial,
 } from "three";
 
-import { createRenderer, isCompact, readPalette } from "../NeuralBackground/sceneKit";
+import { createRenderer, isCompact, readPalette } from "./warpKit";
 
 const FLIGHT_MS = 540; // one particle's trip
 const MAX_DELAY_MS = 200; // particles leave the card over this window

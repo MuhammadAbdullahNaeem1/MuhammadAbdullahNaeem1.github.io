@@ -18,7 +18,35 @@ import {
   SiAnthropic,
   SiKaggle,
   SiHuggingface,
+  SiGooglegemini,
+  SiMeta,
+  SiElevenlabs,
+  SiTwilio,
+  SiCaldotcom,
+  SiScikitlearn,
+  SiPandas,
+  SiRedis,
+  SiMongodb,
+  SiSqlalchemy,
+  SiTailwindcss,
+  SiAmazonwebservices,
+  SiNginx,
+  SiSupabase,
+  SiVercel,
 } from "react-icons/si";
+import { BiNetworkChart } from "react-icons/bi";
+import {
+  TbBolt,
+  TbDatabaseSearch,
+  TbArrowsSort,
+  TbFileText,
+  TbMicrophone,
+  TbWaveSine,
+  TbAffiliate,
+  TbBinaryTree,
+  TbChartDots,
+  TbShieldLock,
+} from "react-icons/tb";
 
 
 // ---------------------------------------------------------------------------
@@ -46,21 +74,88 @@ export const aboutMe = {
 };
 
 // ---------------------------------------------------------------------------
-// Skills — icons come from react-icons (Simple Icons set)
+// Skills — grouped by what they're used for. Everything here appears in a case
+// study or the experience timeline. `color` is the brand colour; leave it out
+// for a generic icon (it takes the site accent).
 // ---------------------------------------------------------------------------
-export const skills = [
-  { name: "PyTorch", icon: SiPytorch, color: "#EE4C2C" },
-  { name: "FastAPI", icon: SiFastapi, color: "#009688" },
-  { name: "Langchain", icon: SiLangchain, color: "#1C7D73" },
-  { name: "React", icon: SiReact, color: "#61DAFB" },
-  { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1" },
-  { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
-  { name: "Node.js", icon: SiNodedotjs, color: "#339933" },
-  { name: "Docker", icon: SiDocker, color: "#2496ED" },
-  { name: "Next.js", icon: SiNextdotjs, color: "#000000" },
-  { name: "Django", icon: SiDjango, color: "#0C4B33" },
-  { name: "TensorFlow", icon: SiTensorflow, color: "#FF6F00" },
-  { name: "Python", icon: SiPython, color: "#3776AB" },
+export const skillGroups = [
+  {
+    title: "AI agents & LLMs",
+    blurb: "Agents that reason, use tools, and hand off to a human when unsure.",
+    items: [
+      { name: "LangGraph", icon: BiNetworkChart },
+      { name: "LangChain", icon: SiLangchain, color: "#1C7D73" },
+      { name: "Gemini", icon: SiGooglegemini, color: "#8E75F0" },
+      { name: "Llama 3", icon: SiMeta, color: "#0467DF" },
+      { name: "Groq", icon: TbBolt },
+      { name: "Hugging Face", icon: SiHuggingface, color: "#FF9D00" },
+    ],
+  },
+  {
+    title: "RAG & search",
+    blurb: "Answers grounded in your own documents, with the sources cited.",
+    items: [
+      { name: "ChromaDB", icon: TbDatabaseSearch },
+      { name: "Qdrant", icon: TbDatabaseSearch },
+      { name: "Sentence-transformers", icon: SiHuggingface, color: "#FF9D00" },
+      { name: "Re-ranking", icon: TbArrowsSort },
+      { name: "PyMuPDF", icon: TbFileText },
+    ],
+  },
+  {
+    title: "Voice & automation",
+    blurb: "Phone agents and workflows that keep running after hours.",
+    items: [
+      { name: "Vapi", icon: TbMicrophone },
+      { name: "ElevenLabs", icon: SiElevenlabs, color: "#000000" },
+      { name: "Deepgram", icon: TbWaveSine },
+      { name: "Twilio", icon: SiTwilio, color: "#F22F46" },
+      { name: "n8n", icon: TbAffiliate },
+      { name: "Cal.com", icon: SiCaldotcom, color: "#111827" },
+    ],
+  },
+  {
+    title: "Machine learning",
+    blurb: "Predictive and medical models, explainable and privacy-aware.",
+    items: [
+      { name: "PyTorch", icon: SiPytorch, color: "#EE4C2C" },
+      { name: "TensorFlow", icon: SiTensorflow, color: "#FF6F00" },
+      { name: "scikit-learn", icon: SiScikitlearn, color: "#F7931E" },
+      { name: "XGBoost", icon: TbBinaryTree },
+      { name: "SHAP", icon: TbChartDots },
+      { name: "pandas", icon: SiPandas, color: "#150458" },
+      { name: "Federated learning", icon: TbShieldLock },
+    ],
+  },
+  {
+    title: "Backend & data",
+    blurb: "APIs and pipelines built to stay fast and reliable under load.",
+    items: [
+      { name: "Python", icon: SiPython, color: "#3776AB" },
+      { name: "FastAPI", icon: SiFastapi, color: "#009688" },
+      { name: "Django", icon: SiDjango, color: "#0C4B33" },
+      { name: "Node.js", icon: SiNodedotjs, color: "#339933" },
+      { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1" },
+      { name: "Redis", icon: SiRedis, color: "#DC382D" },
+      { name: "MongoDB", icon: SiMongodb, color: "#47A248" },
+      { name: "SQLAlchemy", icon: SiSqlalchemy, color: "#D71F00" },
+    ],
+  },
+  {
+    title: "Product & cloud",
+    blurb: "The dashboards people use, and the infrastructure under them.",
+    items: [
+      { name: "React", icon: SiReact, color: "#61DAFB" },
+      { name: "Next.js", icon: SiNextdotjs, color: "#000000" },
+      { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
+      { name: "Tailwind", icon: SiTailwindcss, color: "#06B6D4" },
+      { name: "Docker", icon: SiDocker, color: "#2496ED" },
+      { name: "AWS", icon: SiAmazonwebservices, color: "#FF9900" },
+      { name: "Nginx", icon: SiNginx, color: "#009639" },
+      { name: "Supabase", icon: SiSupabase, color: "#3ECF8E" },
+      { name: "Vercel", icon: SiVercel, color: "#000000" },
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------

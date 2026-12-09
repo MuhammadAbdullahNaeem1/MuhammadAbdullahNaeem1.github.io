@@ -1,36 +1,32 @@
-import React from "react";
+import React from 'react';
+import Nav from './sections/Nav';
+import { Hero, About, Experience } from './sections/Intro';
+import Work from './sections/Work';
+import { Skills, Certifications, Contact } from './sections/Outro';
+import FieldCanvas from './field/FieldCanvas';
+import EdgeGlow from './field/EdgeGlow';
+import { useSectionShapes } from './hooks';
 
-import {
-  About,
-  Certifications,
-  Contact,
-  Header,
-  Skills,
-  Work,
-} from "./containers";
-
-import { Navbar, Footer, MobileNav, SocialRail } from "./components";
-import NeuralBackground from "./components/NeuralBackground/NeuralBackground";
-import "./App.scss";
-
-const App = () => {
+export default function App() {
+  useSectionShapes();
   return (
-    <div className="app">
-      <Navbar />
-      <Header />
-      <About />
-      <Work />
-      <Skills />
-      <Certifications />
-      <Contact />
-      <Footer />
-      {/* After the sections on purpose: the fixed layer has to paint over
-          their backgrounds (content is lifted above it in its stylesheet). */}
-      <NeuralBackground />
-      <SocialRail />
-      <MobileNav />
-    </div>
+    <>
+      <a className="skip" href="#about">
+        Skip to content
+      </a>
+      <div className="backdrop" aria-hidden="true" />
+      <FieldCanvas />
+      <Nav />
+      <EdgeGlow />
+      <main>
+        <Hero />
+        <About />
+        <Experience />
+        <Work />
+        <Skills />
+        <Certifications />
+        <Contact />
+      </main>
+    </>
   );
-};
-
-export default App;
+}

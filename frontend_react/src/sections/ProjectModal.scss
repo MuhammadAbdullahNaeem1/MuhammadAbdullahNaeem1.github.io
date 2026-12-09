@@ -1,0 +1,328 @@
+// Project modal (opened from the Work list). Colours come from the theme tokens in styles.scss.
+
+.app__work-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  // A plain dim, not backdrop-filter: blurring the page live meant re-blurring
+  // the whole screen every frame while scrolling, which caused the lag.
+  background: rgba(0, 0, 0, 0.62);
+  font-family: var(--font-base);
+
+  @media screen and (max-width: 600px) {
+    padding: 0.75rem;
+  }
+}
+
+// Fixed header, scrolling body: the title and actions stay in view.
+.app__work-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--gray-color) 22%, transparent);
+  background: var(--white-color);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+
+  @media screen and (max-width: 600px) {
+    max-height: calc(100dvh - 1.5rem);
+  }
+}
+
+.app__work-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem 1.1rem 1.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--gray-color) 22%, transparent);
+
+  @media screen and (max-width: 600px) {
+    padding: 0.9rem 0.75rem 0.9rem 1rem;
+  }
+}
+
+.app__work-modal-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--black-color);
+}
+
+.app__work-modal-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.app__work-modal-icon {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--gray-color);
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--gray-color) 14%, transparent);
+    color: var(--black-color);
+  }
+
+  &.is-copied {
+    color: var(--secondary-color);
+  }
+}
+
+.app__work-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.4rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // Own compositor layer, so scrolling the body doesn't repaint the header.
+  transform: translateZ(0);
+
+  @media screen and (max-width: 600px) {
+    padding: 1.1rem 1rem 1.25rem;
+    gap: 1.25rem;
+  }
+}
+
+.app__work-modal-summary {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--black-color);
+}
+
+.app__work-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.app__work-modal-label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--black-color);
+}
+
+.app__work-modal-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--gray-color);
+}
+
+.app__work-modal-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  li {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--gray-color);
+  }
+
+  li::marker {
+    color: color-mix(in srgb, var(--gray-color) 70%, transparent);
+  }
+}
+
+.app__work-modal-media {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  > img,
+  .app__work-modal-video {
+    width: 100%;
+    max-height: 420px;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--gray-color) 22%, transparent);
+    object-fit: contain;
+    background: var(--skill-bg);
+  }
+
+  .app__work-modal-video {
+    display: block;
+    background: #000;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+// Thumbnail strip under the carousel. Scrolls sideways rather than wrapping,
+// so a project with eight screenshots keeps the modal the same height.
+.app__work-modal-thumbs {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.25rem 0.15rem 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    height: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 999px;
+  }
+
+  @media screen and (min-width: 700px) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+.app__work-modal-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 74px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 0.4rem;
+  background: var(--skill-bg);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  &.active {
+    opacity: 1;
+    border-color: var(--secondary-color);
+  }
+
+  @media screen and (max-width: 600px) {
+    width: 62px;
+    height: 40px;
+  }
+}
+
+// Marks which thumbnail is the demo video.
+.app__work-modal-thumb-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  pointer-events: none;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// The full write-up, folded away under the short sections.
+.app__work-modal-more {
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--gray-color) 22%, transparent);
+
+  > summary {
+    padding: 0.8rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--secondary-color);
+    cursor: pointer;
+    list-style-position: inside;
+  }
+
+  &[open] > summary {
+    border-bottom: 1px solid color-mix(in srgb, var(--gray-color) 22%, transparent);
+  }
+}
+
+.app__work-modal-casestudy {
+  padding: 0.25rem 1rem 0.75rem;
+
+  .p-text {
+    margin: 0 0 0.8rem;
+    text-align: left;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--gray-color);
+  }
+}
+
+.app__work-modal-heading {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--black-color);
+}
+
+.app__work-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--gray-color) 22%, transparent);
+}
+
+.app__work-modal-stack {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--gray-color);
+}
+
+.app__work-modal-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--gray-color) 35%, transparent);
+  color: var(--black-color);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--secondary-color);
+  }
+}
