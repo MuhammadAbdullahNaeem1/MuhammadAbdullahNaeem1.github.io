@@ -1384,7 +1384,14 @@ a:hover > .arrow {
   .edge-glow {
     display: block;
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    // Fixed to the largest viewport, not the visible one: the phone's browser
+    // bar slides in and out while scrolling, and a height that followed it
+    // made the rim jump. This way it never resizes.
+    height: 100vh;
+    height: 100lvh;
     z-index: 55;
     pointer-events: none;
   }
@@ -1393,7 +1400,7 @@ a:hover > .arrow {
     left: 12px;
     right: 12px;
     bottom: calc(10px + env(safe-area-inset-bottom));
-    z-index: 45;
+    z-index: 56; // above the edge light, so the glow never paints over the bar
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     padding: 6px;
